@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Faraidh: Hitung Pembagian Waris Islam</title>
+<style>
+  :root {
+    --bg: #f6f4ee; --card: #fffdf8; --ink: #1f2a24; --muted: #66706a;
+    --line: #e2ddd0; --accent: #1e6b4f; --accent-soft: #e4f0ea; --warn: #9a5b12; --warn-soft: #fbf0df;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 40px 20px 8px; max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); max-width: 640px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin-bottom: 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row label { flex: 1; }
+  .row small { display: block; color: var(--muted); font-size: 12px; }
+  input[type=number] { width: 70px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; text-align: center; background: #fff; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .estate input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 17px; }
+  .opt { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; font-size: 14px; }
+  .opt input { margin-top: 4px; }
+  button.reset { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font: inherit; cursor: pointer; color: var(--muted); }
+  button.reset:hover { color: var(--ink); border-color: var(--ink); }
+  .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
+  tr.blocked td { color: var(--muted); }
+  .ar { color: var(--muted); font-size: 12px; font-style: italic; }
+  .basis { font-size: 12.5px; color: var(--muted); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--accent); }
+  .notes { margin: 14px 0 0; padding: 0; list-style: none; }
+  .notes li { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+  .error { color: #a12b2b; background: #fbe9e9; border-radius: 10px; padding: 10px 12px; }
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kalkulator Faraidh</h1>
+  <p>Hitung pembagian harta waris menurut ilmu faraidh. Isi jumlah ahli waris yang masih hidup; hasil dihitung otomatis lengkap dengan dasar bagiannya.</p>
+</header>
+
+<main>
+  <form class="card" id="form" autocomplete="off">
+    <fieldset class="estate">
+      <legend>Harta warisan bersih</legend>
+      <input id="estate" inputmode="numeric" placeholder="contoh: 120.000.000">
+      <small style="color:var(--muted)">Setelah dikurangi biaya jenazah, utang, dan wasiat (maks. 1/3).</small>
+    </fieldset>
+    <div id="groups"></div>
+    <fieldset>
+      <legend>Opsi mazhab</legend>
+      <label class="opt"><input type="checkbox" id="musytarakah"> <span>Terapkan Musytarakah (Maliki &amp; Syafi'i)</span></label>
+      <label class="opt"><input type="checkbox" id="raddToSpouse"> <span>Sisa harta dikembalikan ke suami/istri jika tidak ada ahli waris lain</span></label>
+    </fieldset>
+    <button type="button" class="reset" id="reset">Kosongkan</button>
+  </form>
+
+  <section class="card" aria-live="polite">
+    <div id="result"><p class="empty">Masukkan minimal satu ahli waris.</p></div>
+  </section>
+</main>
+
+<footer>
+  Hasil kalkulator ini untuk membantu belajar dan perkiraan awal. Untuk keputusan pembagian, konsultasikan dengan ustadz/ahli faraidh atau Pengadilan Agama.
+  Dibuat dengan faraidh-js (open source, lisensi MIT).
+</footer>
+
+<script type="module">
+  import { calculate, HEIRS } from '../src/index.js';
+
+  const GROUPS = [
+    ['Pasangan', ['husband', 'wife']],
+    ['Keturunan', ['son', 'daughter', 'sonsSon', 'sonsDaughter']],
+    ['Orang tua, kakek & nenek', ['father', 'mother', 'grandfather', 'paternalGrandmother', 'maternalGrandmother']],
+    ['Saudara', ['fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister']],
+    ['Kerabat laki-laki lain', ['fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin']],
+  ];
+
+  const groupsEl = document.getElementById('groups');
+  groupsEl.innerHTML = GROUPS.map(([title, keys]) => `
+    <fieldset><legend>${title}</legend>
+      ${keys.map((k) => `
+        <div class="row">
+          <label for="h-${k}">${HEIRS[k].id}<small>${HEIRS[k].ar}</small></label>
+          <input type="number" id="h-${k}" data-heir="${k}" min="0" ${HEIRS[k].max ? `max="${HEIRS[k].max}"` : ''} value="0">
+        </div>`).join('')}
+    </fieldset>`).join('');
+
+  const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+  const estateEl = document.getElementById('estate');
+  const resultEl = document.getElementById('result');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  function readEstate() {
+    const digits = estateEl.value.replace(/\D/g, '');
+    return digits ? Number(digits) : undefined;
+  }
+
+  estateEl.addEventListener('input', () => {
+    const v = readEstate();
+    estateEl.value = v === undefined ? '' : v.toLocaleString('id-ID');
+    render();
+  });
+
+  function render() {
+    const heirs = {};
+    for (const input of document.querySelectorAll('[data-heir]')) {
+      const n = Number(input.value);
+      if (n > 0) heirs[input.dataset.heir] = n;
+    }
+    if (!Object.keys(heirs).length) {
+      resultEl.innerHTML = '<p class="empty">Masukkan minimal satu ahli waris.</p>';
+      return;
+    }
+    let r;
+    try {
+      r = calculate(heirs, {
+        estate: readEstate(),
+        musytarakah: document.getElementById('musytarakah').checked,
+        raddToSpouse: document.getElementById('raddToSpouse').checked,
+      });
+    } catch (e) {
+      resultEl.innerHTML = `<p class="error">${esc(e.message)}</p>`;
+      return;
+    }
+    const hasEstate = r.shares.some((s) => s.amount !== undefined);
+    const pills = [
+      r.asalMasalah ? `<span class="pill">Asal masalah: ${r.asalMasalah}</span>` : '',
+      r.tashih && r.tashih !== r.asalMasalah ? `<span class="pill">Tashih: ${r.tashih}</span>` : '',
+      r.aul ? `<span class="pill warn">'Aul → ${r.aulTo}</span>` : '',
+      r.radd ? '<span class="pill warn">Radd</span>' : '',
+      r.musytarakah ? '<span class="pill warn">Musytarakah</span>' : '',
+    ].join('');
+
+    const rows = r.shares.map((s) => `
+      <tr class="${s.status === 'blocked' ? 'blocked' : ''}">
+        <td><strong>${esc(s.label)}</strong>${s.count > 1 ? ` × ${s.count}` : ''}<div class="ar">${esc(s.arabic)}</div>
+            <div class="basis">${esc(s.basis)}</div></td>
+        <td class="num">${s.share}${s.count > 1 && s.share !== '0' ? `<div class="basis">@ ${s.sharePerPerson}</div>` : ''}
+            <div class="bar"><span style="width:${s.percent}%"></span></div></td>
+        <td class="num">${s.percent}%</td>
+        ${hasEstate ? `<td class="num">${rupiah.format(Math.round(s.amount))}${s.count > 1 && s.amount ? `<div class="basis">@ ${rupiah.format(Math.round(s.amountPerPerson))}</div>` : ''}</td>` : ''}
+      </tr>`).join('');
+
+    const baitulMal = r.baitulMal !== '0' ? `
+      <tr><td><strong>Baitul Mal</strong><div class="basis">Sisa harta tanpa ahli waris</div></td>
+        <td class="num">${r.baitulMal}</td><td class="num"></td>
+        ${hasEstate ? `<td class="num">${rupiah.format(Math.round(r.baitulMalAmount))}</td>` : ''}</tr>` : '';
+
+    resultEl.innerHTML = `
+      <div class="summary">${pills}</div>
+      <table>
+        <thead><tr><th>Ahli waris</th><th class="num">Bagian</th><th class="num">%</th>${hasEstate ? '<th class="num">Jumlah</th>' : ''}</tr></thead>
+        <tbody>${rows}${baitulMal}</tbody>
+      </table>
+      ${r.notes.length ? `<ul class="notes">${r.notes.map((n) => `<li>${esc(n.message)}</li>`).join('')}</ul>` : ''}`;
+  }
+
+  document.getElementById('form').addEventListener('input', (e) => { if (e.target !== estateEl) render(); });
+  document.getElementById('reset').addEventListener('click', () => {
+    document.querySelectorAll('[data-heir]').forEach((i) => (i.value = 0));
+    estateEl.value = '';
+    render();
+  });
+
+  // Example to start with
+  document.getElementById('h-wife').value = 1;
+  document.getElementById('h-son').value = 2;
+  document.getElementById('h-daughter').value = 1;
+  document.getElementById('h-mother').value = 1;
+  estateEl.value = (300000000).toLocaleString('id-ID');
+  render();
+</script>
+</body>
+</html>

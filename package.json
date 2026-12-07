@@ -1,0 +1,22 @@
+{
+  "name": "faraidh-js",
+  "version": "0.1.0",
+  "description": "Kalkulator waris Islam (faraidh) untuk JavaScript: hijab, furudh, 'asabah, 'aul, radd. Islamic inheritance calculator.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["faraidh", "faraid", "waris", "inheritance", "islam", "islamic", "mawaris", "zakat", "fiqh", "warisan"],
+  "author": "Halim Faqihuddin Annasr",
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}
