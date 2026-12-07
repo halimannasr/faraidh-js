@@ -2,7 +2,7 @@
 
 Library JavaScript untuk menghitung pembagian waris Islam (**faraidh / ilmu mawaris**), dengan hasil berupa pecahan yang presisi. Tanpa dependensi, bisa dipakai di Node.js maupun browser.
 
-> **[Coba demo kalkulatornya →](https://USERNAME.github.io/faraidh-js/demo/)**
+> **[Coba demo kalkulatornya →](https://halimannasr.github.io/faraidh-js/demo)**
 
 [English below](#english)
 
